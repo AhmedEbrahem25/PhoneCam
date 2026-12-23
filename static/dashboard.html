@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -69,7 +69,7 @@
 
   dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; }
   dt { color: var(--muted); }
-  dd { margin: 0; min-width: 0; overflow-wrap: anywhere; text-align: left; direction: ltr; font-variant-numeric: tabular-nums; }
+  dd { margin: 0; min-width: 0; overflow-wrap: anywhere; text-align: right; font-variant-numeric: tabular-nums; }
   .hint { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
   .hint b { color: var(--fg); }
   .err { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(255,107,107,.1); color: #ffb3b3; font-size: 12.5px; direction: ltr; text-align: left; word-break: break-word; }
@@ -98,23 +98,23 @@
 <body>
 <header>
   <div class="brand"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7 16 12l7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></i>PhoneCam</div>
-  <div class="chip" id="vcamChip"><i class="dot"></i><span id="vcamText">بيشغّل الكاميرا الافتراضية…</span></div>
+  <div class="chip" id="vcamChip"><i class="dot"></i><span id="vcamText">Starting virtual camera…</span></div>
 </header>
 
 <main>
   <section>
     <div class="stage">
       <canvas id="canvas" width="1280" height="720"></canvas>
-      <div class="empty" id="empty"><div><b>مفيش موبايل متوصل</b>امسح الكود اللي على الجنب بكاميرا موبايلك</div></div>
+      <div class="empty" id="empty"><div><b>No phone connected</b>Scan the QR code with your phone camera</div></div>
       <div class="badge" id="badge" hidden></div>
       <div class="live" id="live" hidden>LIVE</div>
     </div>
 
     <div class="toolbar">
-      <button class="tbtn" id="bSwitch" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M9 13.5a3 3 0 0 1 5.2-2.1L15 12"/><path d="M15 10v2h-2"/><path d="M15 14.5a3 3 0 0 1-5.2 2.1L9 16"/><path d="M9 18v-2h2"/></svg>قلب الكاميرا</button>
-      <button class="tbtn" id="bTorch" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10v4l-2 4v11a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V10L7 6z"/><path d="M7 6h10"/></svg>فلاش</button>
-      <button class="tbtn" id="bMic" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg>المايك</button>
-      <button class="tbtn" id="bMirror" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="2 3"/><path d="M9 7 4 17h5z"/><path d="m15 7 5 10h-5z"/></svg>مراية</button>
+      <button class="tbtn" id="bSwitch" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M9 13.5a3 3 0 0 1 5.2-2.1L15 12"/><path d="M15 10v2h-2"/><path d="M15 14.5a3 3 0 0 1-5.2 2.1L9 16"/><path d="M9 18v-2h2"/></svg>Switch camera</button>
+      <button class="tbtn" id="bTorch" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10v4l-2 4v11a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V10L7 6z"/><path d="M7 6h10"/></svg>Torch</button>
+      <button class="tbtn" id="bMic" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg>Mic</button>
+      <button class="tbtn" id="bMirror" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="2 3"/><path d="M9 7 4 17h5z"/><path d="m15 7 5 10h-5z"/></svg>Mirror</button>
       <span class="seg" id="quality">
         <button data-v="480p" disabled>480p</button><button data-v="720p" disabled>720p</button><button data-v="1080p" disabled>1080p</button>
       </span>
@@ -122,71 +122,71 @@
     </div>
 
     <div class="toolbar">
-      <span class="label">شكل الصورة لو الموبايل بالطول:</span>
+      <span class="label">Portrait video:</span>
       <span class="seg" id="fit">
-        <button data-v="blur">خلفية مموّهة</button><button data-v="fit">حواف سودا</button><button data-v="fill">ملء الشاشة</button>
+        <button data-v="blur">Blurred background</button><button data-v="fit">Black bars</button><button data-v="fill">Fill</button>
       </span>
     </div>
   </section>
 
   <aside>
     <div class="card">
-      <h2>وصّل موبايلك</h2>
+      <h2>Connect your phone</h2>
       <div class="qr" id="qr"></div>
-      <div class="url"><code id="url">—</code><button class="icon-btn" id="copy" title="نسخ">نسخ</button></div>
+      <div class="url"><code id="url">—</code><button class="icon-btn" id="copy" title="Copy link">Copy</button></div>
       <select id="ipSel" hidden></select>
       <ol class="steps">
-        <li>امسح الكود بكاميرا الموبايل (لازم يكون على <b>نفس الواي فاي</b>).</li>
-        <li>لو ظهر تحذير أمان: <b>Advanced ← Proceed</b> (أول مرة بس).</li>
-        <li>اسمح بالكاميرا. خلاص كده 🎉</li>
+        <li>Scan the code with your phone camera (on the <b>same Wi-Fi</b>).</li>
+        <li>If you see a security warning, tap <b>Advanced → Proceed</b> (first time only).</li>
+        <li>Allow the camera. That's it.</li>
       </ol>
-      <button class="tbtn usb" id="bUsb" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v14"/><path d="m8 6 4-4 4 4"/><circle cx="12" cy="19" r="3"/><path d="M7 10v2l5 3 5-3v-2"/></svg>وصّل بالـ USB (أندرويد)</button>
+      <button class="tbtn usb" id="bUsb" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v14"/><path d="m8 6 4-4 4 4"/><circle cx="12" cy="19" r="3"/><path d="M7 10v2l5 3 5-3v-2"/></svg>Connect over USB (Android)</button>
     </div>
 
     <div class="card">
-      <h2>الموبايل</h2>
+      <h2>Phone</h2>
       <dl>
-        <dt>الجهاز</dt><dd id="pName">—</dd>
-        <dt>الاتصال</dt><dd id="pLink">—</dd>
-        <dt>الطريقة</dt><dd id="pMode">—</dd>
-        <dt>الدقة</dt><dd id="pRes">—</dd>
-        <dt>الفريمات</dt><dd id="pFps">—</dd>
-        <dt>السرعة</dt><dd id="pRate">—</dd>
-        <dt>البطارية</dt><dd id="pBat">—</dd>
+        <dt>Device</dt><dd id="pName">—</dd>
+        <dt>Link</dt><dd id="pLink">—</dd>
+        <dt>Transport</dt><dd id="pMode">—</dd>
+        <dt>Resolution</dt><dd id="pRes">—</dd>
+        <dt>Frame rate</dt><dd id="pFps">—</dd>
+        <dt>Bitrate</dt><dd id="pRate">—</dd>
+        <dt>Battery</dt><dd id="pBat">—</dd>
       </dl>
     </div>
 
     <div class="card">
-      <h2>الكاميرا الافتراضية</h2>
+      <h2>Virtual camera</h2>
       <dl>
-        <dt>الاسم</dt><dd id="vName">—</dd>
-        <dt>المقاس</dt><dd id="vSize">—</dd>
+        <dt>Name</dt><dd id="vName">—</dd>
+        <dt>Output</dt><dd id="vSize">—</dd>
       </dl>
-      <p class="hint">في Zoom أو Meet أو Teams أو Discord اختار الكاميرا <b>OBS Virtual Camera</b>.</p>
+      <p class="hint">In Zoom, Meet, Teams, or Discord, choose the camera <b>OBS Virtual Camera</b>.</p>
       <div class="err" id="vErr" hidden></div>
     </div>
 
     <div class="card">
-      <h2>الميكروفون <span class="chip" id="micChip" style="padding:3px 10px"><i class="dot"></i><span id="micText">مقفول</span></span></h2>
+      <h2>Microphone <span class="chip" id="micChip" style="padding:3px 10px"><i class="dot"></i><span id="micText">Off</span></span></h2>
       <div class="meter"><i id="meter"></i></div>
       <p class="hint" id="micHint"></p>
       <div class="warn" id="cableWarn" hidden>
-        عشان صوت الموبايل يوصل لـ Zoom وغيره محتاج تسطّب <b>VB-CABLE</b> (مجاني) مرة واحدة بس، وتعمل Restart للكمبيوتر لو طلب.
+        To send your phone's audio to Zoom and other apps, install <b>VB-CABLE</b> (free) once, and restart your PC if it asks.
         <div class="row">
-          <button class="tbtn primary" id="bCable">نزّل VB-CABLE</button>
-          <button class="tbtn" id="bRescan">سطّبته، دوّر تاني</button>
+          <button class="tbtn primary" id="bCable">Download VB-CABLE</button>
+          <button class="tbtn" id="bRescan">Installed it, check again</button>
         </div>
       </div>
-      <div class="sub">يطلع الصوت على:</div>
+      <div class="sub">Send audio to:</div>
       <select id="audioSel"></select>
       <div class="err" id="aErr" hidden></div>
     </div>
 
     <div class="card">
-      <h2>الإعدادات</h2>
-      <label class="switch"><span>خلّي PhoneCam المايك الافتراضي وهو شغال<small id="dmHint">ولما تقفله يرجع المايك اللي كان قبله.</small></span><input type="checkbox" id="tDefMic"></label>
-      <label class="switch"><span>شغّله مع الويندوز<small>يفتح جنب الساعة من غير ما يظهر الشباك.</small></span><input type="checkbox" id="tAuto"></label>
-      <button class="tbtn quit" id="bQuit" hidden>اقفل PhoneCam خالص</button>
+      <h2>Settings</h2>
+      <label class="switch"><span>Make PhoneCam the default microphone while it runs<small id="dmHint">Your previous microphone is restored when PhoneCam closes.</small></span><input type="checkbox" id="tDefMic"></label>
+      <label class="switch"><span>Start with Windows<small>Opens in the tray, without showing the window.</small></span><input type="checkbox" id="tAuto"></label>
+      <button class="tbtn quit" id="bQuit" hidden>Quit PhoneCam</button>
     </div>
   </aside>
 </main>
@@ -244,7 +244,7 @@
     const v = s.vcam;
     const chip = $('vcamChip');
     chip.className = 'chip ' + (v.state === 'on' ? 'ok' : v.state === 'error' ? 'bad' : '');
-    $('vcamText').textContent = v.state === 'on' ? 'الكاميرا الافتراضية شغالة' : v.state === 'error' ? 'الكاميرا الافتراضية واقفة' : 'بيشغّل الكاميرا الافتراضية…';
+    $('vcamText').textContent = v.state === 'on' ? 'Virtual camera on' : v.state === 'error' ? 'Virtual camera stopped' : 'Starting virtual camera…';
     $('vName').textContent = v.device || '—';
     $('vSize').textContent = `${v.width}×${v.height} @ ${v.fps}fps`;
     $('vErr').hidden = v.state !== 'error';
@@ -261,10 +261,10 @@
     const url = s.urls[ipIndex];
     if (url !== shownUrl) {
       shownUrl = url;
-      $('url').textContent = url || 'مفيش شبكة';
+      $('url').textContent = url || 'No network';
       $('qr').className = 'qr' + (url ? '' : ' none');
       $('qr').innerHTML = url ? `<img alt="QR" src="/qr.svg?i=${ipIndex}&u=${encodeURIComponent(url)}">`
-                              : 'الكمبيوتر مش متوصل بشبكة. وصّله بالواي فاي أو استخدم USB.';
+                              : 'This PC is not on a network. Connect it to Wi-Fi or use USB.';
     }
     $('bUsb').hidden = !s.usb;
 
@@ -274,9 +274,9 @@
     $('pLink').textContent = p ? (p.link === 'usb' ? 'USB' : 'Wi-Fi · ' + p.addr) : '—';
     $('pRes').textContent = p && ps.width ? `${ps.width}×${ps.height}` : '—';
     $('pFps').textContent = p ? `${p.rx_fps}` : '—';
-    const MODES = { webrtc: 'WebRTC', jpeg: 'JPEG (احتياطي)' };
+    const MODES = { webrtc: 'WebRTC', jpeg: 'JPEG (fallback)' };
     const enc = stats.encoder ? ` · ${/mediacodec|videotoolbox|hardware|external/i.test(stats.encoder) ? 'hardware' : stats.encoder}` : '';
-    $('pMode').textContent = !p ? '—' : !p.transport ? 'بيوصل…'
+    $('pMode').textContent = !p ? '—' : !p.transport ? 'Connecting…'
       : p.transport === 'webrtc' ? `WebRTC · ${p.codec || stats.codec || ''}${enc}` : MODES[p.transport];
     $('pRate').textContent = p ? `${(p.rx_kbps / 1000).toFixed(1)} Mb/s` : '—';
     $('pBat').textContent = p && stats.battery ? `${stats.battery.level}%${stats.battery.charging ? ' ⚡' : ''}` : '—';
@@ -295,13 +295,13 @@
     const a = s.audio;
     const micOn = !!(p && ps.mic), flowing = micOn && a.receiving;
     $('micChip').className = 'chip ' + (flowing && a.device ? 'ok' : micOn && !a.device ? 'bad' : '');
-    $('micText').textContent = !p ? 'مفيش موبايل' : !micOn ? 'مقفول' : !a.device ? 'مش واصل لبرامج المكالمات' : flowing ? 'شغال' : 'مستني صوت…';
+    $('micText').textContent = !p ? 'No phone' : !micOn ? 'Off' : !a.device ? 'Not reaching call apps' : flowing ? 'On' : 'Waiting for audio…';
     $('micHint').innerHTML = a.device
-      ? `في Zoom أو Meet أو Teams اختار المايك <b>${esc(a.mic_name)}</b>.`
-      : micOn ? 'صوت الموبايل واصل للكمبيوتر، فاضل بس الكابل الافتراضي تحت.'
-      : 'شغّل المايك من الموبايل أو من زرار "المايك" فوق.';
+      ? `In Zoom, Meet, or Teams, choose the microphone <b>${esc(a.mic_name)}</b>.`
+      : micOn ? 'Phone audio is reaching the PC. Install the virtual cable below to use it in calls.'
+      : 'Turn on the mic from the phone or with the Mic button above.';
     $('cableWarn').hidden = !a.available || a.outputs.some(o => o.virtual);
-    const opts = '<option value="">تلقائي (الكابل الافتراضي)</option>' +
+    const opts = '<option value="">Automatic (virtual cable)</option>' +
       a.outputs.map(o => `<option value="${esc(o.name)}">${esc(o.name)}${o.virtual ? ' ★' : ''}</option>`).join('');
     const aSel = $('audioSel');
     if (aSel.dataset.o !== opts) { aSel.innerHTML = opts; aSel.dataset.o = opts; }
@@ -312,7 +312,7 @@
     // settings
     const dm = s.default_mic;
     $('tDefMic').checked = dm.enabled;
-    $('dmHint').textContent = dm.current ? `المايك الافتراضي دلوقتي: ${dm.current}` : 'ولما تقفله يرجع المايك اللي كان قبله.';
+    $('dmHint').textContent = dm.current ? `Current default microphone: ${dm.current}` : 'Your previous microphone is restored when PhoneCam closes.';
     $('tAuto').checked = s.autostart;
     $('bQuit').hidden = !s.desktop;
 
@@ -332,8 +332,8 @@
   $('tAuto').onchange = e => send({ cmd: 'autostart', value: e.target.checked });
   $('bQuit').onclick = () => send({ cmd: 'quit' });
   document.addEventListener('visibilitychange', () => send({ cmd: 'visible', value: !document.hidden }));
-  $('bCable').onclick = () => { send({ cmd: 'open_vbcable' }); toast('فتحتلك صفحة التحميل في المتصفح'); };
-  $('bRescan').onclick = () => { send({ cmd: 'audio_rescan' }); toast('بيدور على أجهزة الصوت…'); };
+  $('bCable').onclick = () => { send({ cmd: 'open_vbcable' }); toast('Opened the download page in your browser'); };
+  $('bRescan').onclick = () => { send({ cmd: 'audio_rescan' }); toast('Looking for audio devices…'); };
   $('audioSel').onchange = e => send({ cmd: 'audio_device', value: e.target.value || null });
   $('bSwitch').onclick = () => send({ cmd: 'switch' });
   $('bTorch').onclick = () => send({ cmd: 'torch' });
@@ -341,8 +341,8 @@
   $('quality').onclick = e => { const v = e.target.dataset.v; if (v) send({ cmd: 'quality', value: v }); };
   $('fit').onclick = e => { const v = e.target.dataset.v; if (v) { send({ cmd: 'fit', value: v }); if (S) S.fit = v; setSeg('fit', v); } };
   $('ipSel').onchange = e => { ipIndex = Number(e.target.value); if (S) render(S); };
-  $('copy').onclick = () => { if (shownUrl) navigator.clipboard.writeText(shownUrl).then(() => toast('اتنسخ — ابعته لموبايلك')); };
-  $('bUsb').onclick = () => { toast('بيوصّل بالـ USB…'); send({ cmd: 'usb' }); };
+  $('copy').onclick = () => { if (shownUrl) navigator.clipboard.writeText(shownUrl).then(() => toast('Link copied. Send it to your phone.')); };
+  $('bUsb').onclick = () => { toast('Connecting over USB…'); send({ cmd: 'usb' }); };
   let zt = 0;
   $('zoom').oninput = e => {
     zoomDragging = true;
@@ -359,11 +359,11 @@
       const m = JSON.parse(e.data);
       if (m.type === 'status') render(m);
       else if (m.type === 'level') $('meter').style.width = Math.round(Math.min(1, m.v) * 100) + '%';
-      else if (m.type === 'toast') toast(m.ok ? 'الموبايل هيفتح الصفحة لوحده — اسمح بالكاميرا' : 'USB: ' + m.msg, m.ok);
+      else if (m.type === 'toast') toast(m.ok ? 'The page is opening on your phone. Allow the camera.' : 'USB: ' + m.msg, m.ok);
     };
     ws.onclose = () => {
       $('vcamChip').className = 'chip bad';
-      $('vcamText').textContent = 'البرنامج مقفول — شغّل PhoneCam';
+      $('vcamText').textContent = 'PhoneCam is not running';
       setTimeout(connect, 1000);
     };
   }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
@@ -102,7 +102,7 @@
 <video id="video" autoplay playsinline muted></video>
 
 <div class="top">
-  <div class="pill" id="pill"><i class="dot"></i><span id="pillText">جاري التشغيل…</span></div>
+  <div class="pill" id="pill"><i class="dot"></i><span id="pillText">Starting…</span></div>
   <div class="pill stats" id="stats">— fps</div>
 </div>
 
@@ -112,29 +112,29 @@
     <input id="zoom" type="range" min="1" max="5" step="0.1" value="1" aria-label="Zoom">
   </div>
   <div class="bar">
-    <button class="ctl" id="bSwitch" aria-label="قلب الكاميرا">
+    <button class="ctl" id="bSwitch" aria-label="Switch camera">
       <i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M9 13.5a3 3 0 0 1 5.2-2.1L15 12"/><path d="M15 10v2h-2"/><path d="M15 14.5a3 3 0 0 1-5.2 2.1L9 16"/><path d="M9 18v-2h2"/></svg></i>
-      <span>قلب</span>
+      <span>Flip</span>
     </button>
-    <button class="ctl" id="bTorch" aria-label="فلاش">
+    <button class="ctl" id="bTorch" aria-label="Torch">
       <i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10v4l-2 4v11a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V10L7 6z"/><path d="M7 6h10"/><path d="M12 13v2"/></svg></i>
-      <span>فلاش</span>
+      <span>Torch</span>
     </button>
-    <button class="ctl" id="bMic" aria-label="المايك">
+    <button class="ctl" id="bMic" aria-label="Microphone">
       <i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/><path id="micSlash" d="M3 3l18 18"/></svg></i>
-      <span>المايك</span>
+      <span>Mic</span>
     </button>
-    <button class="ctl" id="bQuality" aria-label="الجودة">
+    <button class="ctl" id="bQuality" aria-label="Quality">
       <i class="ic"><b id="qLabel">720p</b></i>
-      <span>الجودة</span>
+      <span>Quality</span>
     </button>
-    <button class="ctl" id="bMirror" aria-label="مراية">
+    <button class="ctl" id="bMirror" aria-label="Mirror">
       <i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="2 3"/><path d="M9 7 4 17h5z"/><path d="m15 7 5 10h-5z"/></svg></i>
-      <span>مراية</span>
+      <span>Mirror</span>
     </button>
-    <button class="ctl" id="bDim" aria-label="طفّي الشاشة">
+    <button class="ctl" id="bDim" aria-label="Battery saver">
       <i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></i>
-      <span>توفير</span>
+      <span>Saver</span>
     </button>
   </div>
 </div>
@@ -144,11 +144,11 @@
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7 16 12l7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
     <h1 id="sheetTitle">PhoneCam</h1>
     <p id="sheetText"></p>
-    <button class="primary" id="sheetBtn">ابدأ</button>
+    <button class="primary" id="sheetBtn">Start</button>
   </div>
 </div>
 
-<div id="dim" hidden><div><div class="d"></div>الكاميرا شغالة<br>دوس في أي حتة عشان ترجع</div></div>
+<div id="dim" hidden><div><div class="d"></div>Camera is live<br>Tap anywhere to return</div></div>
 
 <script>
 (() => {
@@ -190,7 +190,7 @@
     $('pillText').textContent = text;
   }
   function showLive() {
-    if (ws && ws.readyState === 1) setPill('live', transport === 'rtc' ? 'مباشر • WebRTC' : transport === 'ws' ? 'مباشر' : 'بيوصل…');
+    if (ws && ws.readyState === 1) setPill('live', transport === 'rtc' ? 'Live • WebRTC' : transport === 'ws' ? 'Live' : 'Connecting…');
   }
   function sheet(title, text, btn, action) {
     $('sheetTitle').textContent = title;
@@ -294,13 +294,13 @@
   function cameraError(e) {
     const name = e && e.name;
     if (name === 'NotAllowedError') {
-      sheet('محتاجين إذن الكاميرا', 'اسمح للمتصفح يستخدم الكاميرا من علامة القفل جنب العنوان، وبعدين دوس "حاول تاني".', 'حاول تاني', restartCamera);
+      sheet('Camera permission needed', 'Allow camera access from the lock icon next to the address bar, then tap "Try again".', 'Try again', restartCamera);
     } else if (!window.isSecureContext || !navigator.mediaDevices) {
-      sheet('افتح اللينك من الـ QR', 'الكاميرا بتشتغل بس على اللينك اللي بيبدأ بـ https والظاهر في برنامج PhoneCam على الكمبيوتر.', null);
+      sheet('Open the link from the QR code', 'The camera only works on the https link shown in PhoneCam on your PC.', null);
     } else {
-      sheet('الكاميرا مش راضية تفتح', 'اقفل أي برنامج تاني بيستخدم الكاميرا وجرّب تاني. (' + (name || e) + ')', 'حاول تاني', restartCamera);
+      sheet("Couldn't open the camera", 'Close any other app using the camera and try again. (' + (name || e) + ')', 'Try again', restartCamera);
     }
-    setPill('off', 'الكاميرا مقفولة');
+    setPill('off', 'Camera off');
   }
 
   async function setTorch(on) {
@@ -394,7 +394,7 @@
     if (ac.state !== 'running') await ac.resume().catch(() => {});
     if (ac.state !== 'running') {
       // iPhone needs a tap before audio can start.
-      sheet('المايك', 'دوس عشان تشغّل المايك.', 'شغّل المايك', () => { ac.resume(); hideSheet(); });
+      sheet('Microphone', 'Tap to turn on the microphone.', 'Turn on mic', () => { ac.resume(); hideSheet(); });
     }
   }
 
@@ -412,9 +412,9 @@
       try { await startMic(); }
       catch (e) {
         st.mic = false; persist(); stopMic();
-        sheet('المايك مش راضي يشتغل', e && e.name === 'NotAllowedError'
-          ? 'اسمح للمتصفح يستخدم المايك من علامة القفل جنب العنوان.'
-          : 'المتصفح ده مش بيدعم إرسال الصوت. (' + ((e && e.name) || e) + ')', 'تمام', hideSheet);
+        sheet("Couldn't start the microphone", e && e.name === 'NotAllowedError'
+          ? 'Allow microphone access from the lock icon next to the address bar.'
+          : "This browser can't send audio. (" + ((e && e.name) || e) + ')', 'OK', hideSheet);
       }
     } else stopMic();
     renderControls(); sendState();
@@ -570,7 +570,7 @@
     ws.binaryType = 'arraybuffer';
     ws.onopen = async () => {
       retry = 0;
-      setPill('', 'بيوصل…');
+      setPill('', 'Connecting…');
       send({ type: 'hello', name: await deviceName() });
       sendState();
       if (RTC_OK) startRtc().catch(e => useJpeg((e && e.name) || 'error'));
@@ -592,17 +592,17 @@
       ws = null; transport = null; closeRtc();
       if (mic && mic.ctx) { mic.ctx.close().catch(() => {}); mic.ctx = null; }
       if (e.code === 4003) {
-        setPill('off', 'المفتاح غلط');
-        sheet('اللينك قديم', 'امسح الـ QR اللي ظاهر في برنامج PhoneCam على الكمبيوتر تاني.', null);
+        setPill('off', 'Wrong key');
+        sheet('This link is out of date', 'Scan the QR code shown in PhoneCam on your PC again.', null);
         return;
       }
       if (e.code === 4000) {
         replaced = true;
-        setPill('off', 'جهاز تاني اتوصل');
-        sheet('جهاز تاني بقى الكاميرا', 'موبايل تاني اتوصل بالكمبيوتر مكانك.', 'رجّعني أنا', () => { replaced = false; hideSheet(); connect(); });
+        setPill('off', 'Another device connected');
+        sheet('Another phone took over', 'A different phone connected to the PC in place of this one.', 'Use this phone', () => { replaced = false; hideSheet(); connect(); });
         return;
       }
-      setPill('', 'بيدور على الكمبيوتر…');
+      setPill('', 'Looking for your PC…');
       setTimeout(() => { if (!replaced) connect(); }, Math.min(4000, 400 * 2 ** retry++));
     };
   }
@@ -673,8 +673,8 @@
   if (TEST) window.__phonecam = { get mic() { return mic; }, get transport() { return transport; }, get ws() { return ws; } };
 
   if (!KEY) {
-    setPill('off', 'مش متوصل');
-    sheet('افتح اللينك من الـ QR', 'شغّل PhoneCam على الكمبيوتر وامسح الكود اللي ظاهر بكاميرا الموبايل.', null);
+    setPill('off', 'Not connected');
+    sheet('Open the link from the QR code', 'Start PhoneCam on your PC and scan the code it shows with your phone camera.', null);
     return;
   }
   if (!window.isSecureContext || !navigator.mediaDevices) { cameraError(); return; }
@@ -685,7 +685,7 @@
     } catch (e) {
       // Some browsers only show the permission prompt after a tap.
       if (e && e.name === 'NotAllowedError') {
-        sheet('PhoneCam', 'موبايلك هيبقى كاميرا للكمبيوتر. دوس ابدأ واسمح بالكاميرا.', 'ابدأ', restartCamera);
+        sheet('PhoneCam', 'Your phone becomes a webcam for your PC. Tap Start and allow the camera.', 'Start', restartCamera);
       } else cameraError(e);
     }
     keepAwake();

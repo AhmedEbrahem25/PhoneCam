@@ -2,7 +2,7 @@
 ; Per-user install: no admin rights needed.
 
 #define AppName "PhoneCam"
-#define AppVersion "2.0.0"
+#define AppVersion "2.1.0"
 
 [Setup]
 AppId={{6B0E2C7A-4F7D-4C5B-9A61-5B1C2E8F3D90}
@@ -26,8 +26,8 @@ AppMutex=Local\PhoneCamSingleInstance
 CloseApplications=yes
 
 [Languages]
-Name: "arabic"; MessagesFile: "compiler:Languages\Arabic.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "arabic"; MessagesFile: "compiler:Languages\Arabic.isl"
 
 [CustomMessages]
 arabic.AutoStart=شغّل PhoneCam مع الويندوز

@@ -78,9 +78,7 @@ PhoneCam detects a missing VB-CABLE and links to the download from the control p
    - **Microphone:** `CABLE Output (VB-Audio Virtual Cable)`
 
 Closing the window keeps PhoneCam running in the system tray. Quit from the tray icon or with the
-quit button in the control panel's settings card.
-
-> **Note:** the phone page and the control panel are currently in Arabic. The tray menu is in English.
+**Quit PhoneCam** button in the control panel's settings.
 
 ## How it works
 
@@ -204,7 +202,7 @@ PhoneCam/
 | The control panel shows **JPEG (fallback)** | WebRTC couldn't connect, usually because UDP is blocked by the firewall. Streaming still works at lower efficiency. |
 | **Virtual camera stopped** | Install OBS Studio. If OBS is open, stop its own *Start Virtual Camera*, since only one app can feed it. |
 | No audio in the call app | Install VB-CABLE, then pick `CABLE Output` as the microphone in the call app. |
-| The picture freezes when the phone screen turns off | Browsers pause the camera when the page is hidden. Use the battery-saver (moon) button on the phone instead of locking it. |
+| The picture freezes when the phone screen turns off | Browsers pause the camera when the page is hidden. Use the **Saver** button on the phone instead of locking it. |
 | "Already running" message | PhoneCam is in the tray. Click its icon next to the clock. |
 
 ## License

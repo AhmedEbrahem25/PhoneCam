@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhoneCam</title>
+<style>
+  :root {
+    --bg: #0d0f12; --panel: #15181d; --panel2: #1b1f25; --line: #262b33;
+    --fg: #eef1f4; --muted: #8b95a3; --accent: #3ddc97; --accent-ink: #04140c;
+    --bad: #ff6b6b; --wait: #ffb020; --r: 16px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); }
+  body { font: 14px/1.6 "Segoe UI", system-ui, "Noto Sans Arabic", Tahoma, sans-serif; min-height: 100vh; }
+  button { font: inherit; color: inherit; }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 24px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: .2px; }
+  .brand i { width: 34px; height: 34px; border-radius: 10px; background: #16241d; color: var(--accent); display: grid; place-items: center; }
+  .brand svg { width: 19px; height: 19px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--wait); }
+  .chip.ok .dot { background: var(--accent); }
+  .chip.bad .dot { background: var(--bad); }
+
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; padding: 0 24px 24px; align-items: start; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+
+  .stage { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); }
+  .stage canvas { width: 100%; height: 100%; display: block; }
+  .stage .empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: var(--muted); background: radial-gradient(circle at 50% 40%, #1a2028, #0b0d10 70%); }
+  .stage .empty[hidden] { display: none; }
+  .stage .empty b { display: block; color: var(--fg); font-size: 20px; margin-bottom: 4px; }
+  .badge { position: absolute; bottom: 12px; left: 12px; padding: 4px 10px; border-radius: 8px; background: rgba(0,0,0,.55); font-size: 12px; direction: ltr; font-variant-numeric: tabular-nums; }
+  .badge[hidden] { display: none; }
+  .live { position: absolute; top: 12px; right: 12px; padding: 4px 10px; border-radius: 8px; background: #d93a3a; font-size: 12px; font-weight: 700; letter-spacing: .5px; }
+  .live[hidden] { display: none; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+  .seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
+  .seg button { background: none; border: 0; padding: 7px 14px; border-radius: 9px; cursor: pointer; color: var(--muted); }
+  .seg button.on { background: var(--panel2); color: var(--fg); box-shadow: 0 0 0 1px var(--line); }
+  .seg button:disabled { opacity: .4; cursor: default; }
+  .tbtn { display: inline-flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); padding: 8px 14px; border-radius: 12px; cursor: pointer; }
+  .tbtn svg { width: 17px; height: 17px; }
+  .tbtn.on { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .tbtn:disabled { opacity: .4; cursor: default; }
+  .zoom { display: inline-flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px 12px; direction: ltr; }
+  .zoom input { width: 140px; accent-color: var(--accent); }
+  .zoom output { min-width: 38px; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .label { color: var(--muted); font-size: 12.5px; margin-inline-end: 2px; }
+
+  aside { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; }
+  .card h2 { margin: 0 0 12px; font-size: 15px; display: flex; align-items: center; justify-content: space-between; }
+  .qr { background: #fff; border-radius: 12px; padding: 8px; width: 210px; height: 210px; margin: 0 auto; display: grid; place-items: center; }
+  .qr img { width: 100%; height: 100%; display: block; }
+  .qr.none { background: var(--panel2); color: var(--muted); text-align: center; padding: 16px; font-size: 13px; }
+  .url { margin-top: 12px; display: flex; gap: 8px; align-items: center; }
+  .url code { flex: 1; min-width: 0; direction: ltr; text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .icon-btn { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; cursor: pointer; }
+  select { background: var(--panel2); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; font: inherit; width: 100%; margin-top: 8px; direction: ltr; }
+  ol.steps { margin: 14px 0 0; padding-inline-start: 20px; color: var(--muted); }
+  ol.steps li { margin: 3px 0; }
+  ol.steps b { color: var(--fg); font-weight: 600; }
+  .usb { width: 100%; margin-top: 14px; justify-content: center; }
+
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; }
+  dt { color: var(--muted); }
+  dd { margin: 0; min-width: 0; overflow-wrap: anywhere; text-align: left; direction: ltr; font-variant-numeric: tabular-nums; }
+  .hint { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+  .hint b { color: var(--fg); }
+  .err { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(255,107,107,.1); color: #ffb3b3; font-size: 12.5px; direction: ltr; text-align: left; word-break: break-word; }
+  .err[hidden] { display: none; }
+
+  .meter { height: 8px; border-radius: 4px; background: var(--panel2); overflow: hidden; margin: 4px 0 2px; }
+  .meter i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 4px; transition: width .08s linear; }
+  .warn { margin-top: 10px; padding: 12px; border-radius: 12px; background: rgba(255,176,32,.08); border: 1px solid rgba(255,176,32,.25); color: #ffd58a; font-size: 13px; }
+  .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .row .tbtn { flex: 1; justify-content: center; }
+  .tbtn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
+  .sub { color: var(--muted); font-size: 12.5px; margin-top: 12px; }
+  .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; cursor: pointer; }
+  .switch + .switch { border-top: 1px solid var(--line); }
+  .switch small { display: block; color: var(--muted); font-size: 12px; line-height: 1.5; }
+  .switch input { appearance: none; -webkit-appearance: none; flex: none; width: 40px; height: 22px; border-radius: 11px; background: var(--panel2); border: 1px solid var(--line); position: relative; cursor: pointer; transition: background .15s; margin: 0; }
+  .switch input::after { content: ""; position: absolute; top: 2px; inset-inline-start: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: inset-inline-start .15s, background .15s; }
+  .switch input:checked { background: var(--accent); border-color: transparent; }
+  .switch input:checked::after { inset-inline-start: 20px; background: var(--accent-ink); }
+  .quit { width: 100%; justify-content: center; margin-top: 12px; color: #ffb3b3; }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); opacity: 0; background: var(--panel2); border: 1px solid var(--line); padding: 10px 16px; border-radius: 12px; transition: .2s; pointer-events: none; max-width: 90vw; }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+  .toast.bad { border-color: var(--bad); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7 16 12l7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></i>PhoneCam</div>
+  <div class="chip" id="vcamChip"><i class="dot"></i><span id="vcamText">بيشغّل الكاميرا الافتراضية…</span></div>
+</header>
+
+<main>
+  <section>
+    <div class="stage">
+      <canvas id="canvas" width="1280" height="720"></canvas>
+      <div class="empty" id="empty"><div><b>مفيش موبايل متوصل</b>امسح الكود اللي على الجنب بكاميرا موبايلك</div></div>
+      <div class="badge" id="badge" hidden></div>
+      <div class="live" id="live" hidden>LIVE</div>
+    </div>
+
+    <div class="toolbar">
+      <button class="tbtn" id="bSwitch" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M9 13.5a3 3 0 0 1 5.2-2.1L15 12"/><path d="M15 10v2h-2"/><path d="M15 14.5a3 3 0 0 1-5.2 2.1L9 16"/><path d="M9 18v-2h2"/></svg>قلب الكاميرا</button>
+      <button class="tbtn" id="bTorch" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10v4l-2 4v11a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V10L7 6z"/><path d="M7 6h10"/></svg>فلاش</button>
+      <button class="tbtn" id="bMic" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg>المايك</button>
+      <button class="tbtn" id="bMirror" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="2 3"/><path d="M9 7 4 17h5z"/><path d="m15 7 5 10h-5z"/></svg>مراية</button>
+      <span class="seg" id="quality">
+        <button data-v="480p" disabled>480p</button><button data-v="720p" disabled>720p</button><button data-v="1080p" disabled>1080p</button>
+      </span>
+      <span class="zoom" id="zoomBox" hidden><span>zoom</span><input id="zoom" type="range" min="1" max="5" step="0.1" value="1"><output id="zoomVal">1.0×</output></span>
+    </div>
+
+    <div class="toolbar">
+      <span class="label">شكل الصورة لو الموبايل بالطول:</span>
+      <span class="seg" id="fit">
+        <button data-v="blur">خلفية مموّهة</button><button data-v="fit">حواف سودا</button><button data-v="fill">ملء الشاشة</button>
+      </span>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h2>وصّل موبايلك</h2>
+      <div class="qr" id="qr"></div>
+      <div class="url"><code id="url">—</code><button class="icon-btn" id="copy" title="نسخ">نسخ</button></div>
+      <select id="ipSel" hidden></select>
+      <ol class="steps">
+        <li>امسح الكود بكاميرا الموبايل (لازم يكون على <b>نفس الواي فاي</b>).</li>
+        <li>لو ظهر تحذير أمان: <b>Advanced ← Proceed</b> (أول مرة بس).</li>
+        <li>اسمح بالكاميرا. خلاص كده 🎉</li>
+      </ol>
+      <button class="tbtn usb" id="bUsb" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v14"/><path d="m8 6 4-4 4 4"/><circle cx="12" cy="19" r="3"/><path d="M7 10v2l5 3 5-3v-2"/></svg>وصّل بالـ USB (أندرويد)</button>
+    </div>
+
+    <div class="card">
+      <h2>الموبايل</h2>
+      <dl>
+        <dt>الجهاز</dt><dd id="pName">—</dd>
+        <dt>الاتصال</dt><dd id="pLink">—</dd>
+        <dt>الطريقة</dt><dd id="pMode">—</dd>
+        <dt>الدقة</dt><dd id="pRes">—</dd>
+        <dt>الفريمات</dt><dd id="pFps">—</dd>
+        <dt>السرعة</dt><dd id="pRate">—</dd>
+        <dt>البطارية</dt><dd id="pBat">—</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <h2>الكاميرا الافتراضية</h2>
+      <dl>
+        <dt>الاسم</dt><dd id="vName">—</dd>
+        <dt>المقاس</dt><dd id="vSize">—</dd>
+      </dl>
+      <p class="hint">في Zoom أو Meet أو Teams أو Discord اختار الكاميرا <b>OBS Virtual Camera</b>.</p>
+      <div class="err" id="vErr" hidden></div>
+    </div>
+
+    <div class="card">
+      <h2>الميكروفون <span class="chip" id="micChip" style="padding:3px 10px"><i class="dot"></i><span id="micText">مقفول</span></span></h2>
+      <div class="meter"><i id="meter"></i></div>
+      <p class="hint" id="micHint"></p>
+      <div class="warn" id="cableWarn" hidden>
+        عشان صوت الموبايل يوصل لـ Zoom وغيره محتاج تسطّب <b>VB-CABLE</b> (مجاني) مرة واحدة بس، وتعمل Restart للكمبيوتر لو طلب.
+        <div class="row">
+          <button class="tbtn primary" id="bCable">نزّل VB-CABLE</button>
+          <button class="tbtn" id="bRescan">سطّبته، دوّر تاني</button>
+        </div>
+      </div>
+      <div class="sub">يطلع الصوت على:</div>
+      <select id="audioSel"></select>
+      <div class="err" id="aErr" hidden></div>
+    </div>
+
+    <div class="card">
+      <h2>الإعدادات</h2>
+      <label class="switch"><span>خلّي PhoneCam المايك الافتراضي وهو شغال<small id="dmHint">ولما تقفله يرجع المايك اللي كان قبله.</small></span><input type="checkbox" id="tDefMic"></label>
+      <label class="switch"><span>شغّله مع الويندوز<small>يفتح جنب الساعة من غير ما يظهر الشباك.</small></span><input type="checkbox" id="tAuto"></label>
+      <button class="tbtn quit" id="bQuit" hidden>اقفل PhoneCam خالص</button>
+    </div>
+  </aside>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const canvas = $('canvas'), ctx = canvas.getContext('2d');
+  let ws = null, S = null, ipIndex = 0, shownUrl = null, lastFrame = 0, decoding = false, zoomDragging = false;
+
+  function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+
+  function toast(msg, ok = true) {
+    const t = $('toast');
+    t.textContent = msg; t.className = 'toast show' + (ok ? '' : ' bad');
+    clearTimeout(toast.t); toast.t = setTimeout(() => { t.className = 'toast'; }, 3500);
+  }
+
+  // ------------------------------------------------------------ preview
+  // The PC sends the finished camera output, so the preview is exactly what call apps get.
+  function draw(bmp) {
+    if (canvas.width !== bmp.width || canvas.height !== bmp.height) { canvas.width = bmp.width; canvas.height = bmp.height; }
+    ctx.drawImage(bmp, 0, 0);
+  }
+
+  function onFrame(buf) {
+    lastFrame = performance.now();
+    if (decoding) return;
+    decoding = true;
+    createImageBitmap(new Blob([buf], { type: 'image/jpeg' }))
+      .then(bmp => { draw(bmp); bmp.close(); })
+      .catch(() => {})
+      .finally(() => { decoding = false; });
+  }
+
+  setInterval(() => {
+    const has = S && S.phone && performance.now() - lastFrame < 2500;
+    $('empty').hidden = !!has;
+    $('live').hidden = !has;
+  }, 300);
+
+  // ------------------------------------------------------------ status
+  function setSeg(id, value, enabled = true) {
+    for (const b of $(id).querySelectorAll('button')) {
+      b.classList.toggle('on', b.dataset.v === value);
+      b.disabled = !enabled;
+    }
+  }
+
+  function render(s) {
+    S = s;
+    // virtual camera
+    const v = s.vcam;
+    const chip = $('vcamChip');
+    chip.className = 'chip ' + (v.state === 'on' ? 'ok' : v.state === 'error' ? 'bad' : '');
+    $('vcamText').textContent = v.state === 'on' ? 'الكاميرا الافتراضية شغالة' : v.state === 'error' ? 'الكاميرا الافتراضية واقفة' : 'بيشغّل الكاميرا الافتراضية…';
+    $('vName').textContent = v.device || '—';
+    $('vSize').textContent = `${v.width}×${v.height} @ ${v.fps}fps`;
+    $('vErr').hidden = v.state !== 'error';
+    if (v.state === 'error') $('vErr').textContent = v.detail + '\n→ Install OBS Studio (free) once; PhoneCam uses its camera driver. If OBS is open, stop its own Virtual Camera.';
+
+    // connect card
+    const sel = $('ipSel');
+    if (ipIndex >= s.urls.length) ipIndex = 0;
+    if (s.urls.length > 1) {
+      const opts = s.urls.map((u, i) => `<option value="${i}">${new URL(u).hostname}</option>`).join('');
+      if (sel.dataset.o !== opts) { sel.innerHTML = opts; sel.dataset.o = opts; }
+      sel.value = ipIndex; sel.hidden = false;
+    } else sel.hidden = true;
+    const url = s.urls[ipIndex];
+    if (url !== shownUrl) {
+      shownUrl = url;
+      $('url').textContent = url || 'مفيش شبكة';
+      $('qr').className = 'qr' + (url ? '' : ' none');
+      $('qr').innerHTML = url ? `<img alt="QR" src="/qr.svg?i=${ipIndex}&u=${encodeURIComponent(url)}">`
+                              : 'الكمبيوتر مش متوصل بشبكة. وصّله بالواي فاي أو استخدم USB.';
+    }
+    $('bUsb').hidden = !s.usb;
+
+    // phone card + controls
+    const p = s.phone, ps = (p && p.state) || {}, stats = (p && p.stats) || {};
+    $('pName').textContent = p ? p.name : '—';
+    $('pLink').textContent = p ? (p.link === 'usb' ? 'USB' : 'Wi-Fi · ' + p.addr) : '—';
+    $('pRes').textContent = p && ps.width ? `${ps.width}×${ps.height}` : '—';
+    $('pFps').textContent = p ? `${p.rx_fps}` : '—';
+    const MODES = { webrtc: 'WebRTC', jpeg: 'JPEG (احتياطي)' };
+    const enc = stats.encoder ? ` · ${/mediacodec|videotoolbox|hardware|external/i.test(stats.encoder) ? 'hardware' : stats.encoder}` : '';
+    $('pMode').textContent = !p ? '—' : !p.transport ? 'بيوصل…'
+      : p.transport === 'webrtc' ? `WebRTC · ${p.codec || stats.codec || ''}${enc}` : MODES[p.transport];
+    $('pRate').textContent = p ? `${(p.rx_kbps / 1000).toFixed(1)} Mb/s` : '—';
+    $('pBat').textContent = p && stats.battery ? `${stats.battery.level}%${stats.battery.charging ? ' ⚡' : ''}` : '—';
+    const badge = $('badge');
+    badge.hidden = !p;
+    if (p) badge.textContent = `${p.name} · ${p.rx_fps} fps`;
+
+    $('bSwitch').disabled = !p;
+    $('bMirror').disabled = !p; $('bMirror').classList.toggle('on', !!ps.mirror);
+    $('bTorch').disabled = !p || !ps.torchSupported; $('bTorch').classList.toggle('on', !!ps.torch);
+    setSeg('quality', ps.quality, !!p);
+    setSeg('fit', s.fit);
+    $('bMic').disabled = !p || !ps.micSupported; $('bMic').classList.toggle('on', !!ps.mic);
+
+    // microphone card
+    const a = s.audio;
+    const micOn = !!(p && ps.mic), flowing = micOn && a.receiving;
+    $('micChip').className = 'chip ' + (flowing && a.device ? 'ok' : micOn && !a.device ? 'bad' : '');
+    $('micText').textContent = !p ? 'مفيش موبايل' : !micOn ? 'مقفول' : !a.device ? 'مش واصل لبرامج المكالمات' : flowing ? 'شغال' : 'مستني صوت…';
+    $('micHint').innerHTML = a.device
+      ? `في Zoom أو Meet أو Teams اختار المايك <b>${esc(a.mic_name)}</b>.`
+      : micOn ? 'صوت الموبايل واصل للكمبيوتر، فاضل بس الكابل الافتراضي تحت.'
+      : 'شغّل المايك من الموبايل أو من زرار "المايك" فوق.';
+    $('cableWarn').hidden = !a.available || a.outputs.some(o => o.virtual);
+    const opts = '<option value="">تلقائي (الكابل الافتراضي)</option>' +
+      a.outputs.map(o => `<option value="${esc(o.name)}">${esc(o.name)}${o.virtual ? ' ★' : ''}</option>`).join('');
+    const aSel = $('audioSel');
+    if (aSel.dataset.o !== opts) { aSel.innerHTML = opts; aSel.dataset.o = opts; }
+    if (document.activeElement !== aSel) aSel.value = a.preferred || '';
+    $('aErr').hidden = !a.error && a.available;
+    $('aErr').textContent = a.available ? a.error : 'Audio output unavailable on this PC (PortAudio failed to load).';
+
+    // settings
+    const dm = s.default_mic;
+    $('tDefMic').checked = dm.enabled;
+    $('dmHint').textContent = dm.current ? `المايك الافتراضي دلوقتي: ${dm.current}` : 'ولما تقفله يرجع المايك اللي كان قبله.';
+    $('tAuto').checked = s.autostart;
+    $('bQuit').hidden = !s.desktop;
+
+    const z = ps.zoom;
+    $('zoomBox').hidden = !p || !z;
+    if (p && z && !zoomDragging) {
+      const el = $('zoom'); el.min = z.min; el.max = z.max; el.step = z.step; el.value = z.value;
+      $('zoomVal').textContent = Number(z.value).toFixed(1) + '×';
+    }
+  }
+
+  function esc(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+  // ------------------------------------------------------------ wiring
+  $('bMic').onclick = () => send({ cmd: 'mic' });
+  $('tDefMic').onchange = e => send({ cmd: 'auto_default_mic', value: e.target.checked });
+  $('tAuto').onchange = e => send({ cmd: 'autostart', value: e.target.checked });
+  $('bQuit').onclick = () => send({ cmd: 'quit' });
+  document.addEventListener('visibilitychange', () => send({ cmd: 'visible', value: !document.hidden }));
+  $('bCable').onclick = () => { send({ cmd: 'open_vbcable' }); toast('فتحتلك صفحة التحميل في المتصفح'); };
+  $('bRescan').onclick = () => { send({ cmd: 'audio_rescan' }); toast('بيدور على أجهزة الصوت…'); };
+  $('audioSel').onchange = e => send({ cmd: 'audio_device', value: e.target.value || null });
+  $('bSwitch').onclick = () => send({ cmd: 'switch' });
+  $('bTorch').onclick = () => send({ cmd: 'torch' });
+  $('bMirror').onclick = () => send({ cmd: 'mirror' });
+  $('quality').onclick = e => { const v = e.target.dataset.v; if (v) send({ cmd: 'quality', value: v }); };
+  $('fit').onclick = e => { const v = e.target.dataset.v; if (v) { send({ cmd: 'fit', value: v }); if (S) S.fit = v; setSeg('fit', v); } };
+  $('ipSel').onchange = e => { ipIndex = Number(e.target.value); if (S) render(S); };
+  $('copy').onclick = () => { if (shownUrl) navigator.clipboard.writeText(shownUrl).then(() => toast('اتنسخ — ابعته لموبايلك')); };
+  $('bUsb').onclick = () => { toast('بيوصّل بالـ USB…'); send({ cmd: 'usb' }); };
+  let zt = 0;
+  $('zoom').oninput = e => {
+    zoomDragging = true;
+    $('zoomVal').textContent = Number(e.target.value).toFixed(1) + '×';
+    clearTimeout(zt); zt = setTimeout(() => send({ cmd: 'zoom', value: Number(e.target.value) }), 50);
+  };
+  $('zoom').onchange = () => { setTimeout(() => { zoomDragging = false; }, 600); };
+
+  function connect() {
+    ws = new WebSocket(`ws://${location.host}/ws/dash`);
+    ws.binaryType = 'arraybuffer';
+    ws.onmessage = e => {
+      if (typeof e.data !== 'string') return onFrame(e.data);
+      const m = JSON.parse(e.data);
+      if (m.type === 'status') render(m);
+      else if (m.type === 'level') $('meter').style.width = Math.round(Math.min(1, m.v) * 100) + '%';
+      else if (m.type === 'toast') toast(m.ok ? 'الموبايل هيفتح الصفحة لوحده — اسمح بالكاميرا' : 'USB: ' + m.msg, m.ok);
+    };
+    ws.onclose = () => {
+      $('vcamChip').className = 'chip bad';
+      $('vcamText').textContent = 'البرنامج مقفول — شغّل PhoneCam';
+      setTimeout(connect, 1000);
+    };
+  }
+  connect();
+})();
+</script>
+</body>
+</html>

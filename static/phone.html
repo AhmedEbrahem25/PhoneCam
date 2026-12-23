@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>PhoneCam</title>
+<style>
+  :root {
+    --glass: rgba(24, 24, 28, .58);
+    --muted: rgba(255, 255, 255, .7);
+    --live: #3ddc97;
+    --wait: #ffb020;
+    --bad: #ff5c5c;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body {
+    margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden; overscroll-behavior: none;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif;
+    -webkit-user-select: none; user-select: none;
+  }
+  video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+  video.selfie { transform: scaleX(-1); }
+
+  .top {
+    position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: calc(env(safe-area-inset-top) + 12px) 14px 24px;
+    background: linear-gradient(rgba(0,0,0,.6), rgba(0,0,0,0));
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px;
+    background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    font-size: 14px; font-weight: 600;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--wait); flex: none; }
+  .pill.live .dot { background: var(--live); box-shadow: 0 0 0 4px rgba(61,220,151,.22); }
+  .pill.off .dot { background: var(--bad); }
+  .stats { direction: ltr; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 500; }
+
+  .bottom {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    padding: 28px 12px calc(env(safe-area-inset-bottom) + 16px);
+    background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.7));
+  }
+  .zoom { direction: ltr; display: flex; align-items: center; gap: 12px; max-width: 420px; margin: 0 auto 16px; }
+  .zoom[hidden] { display: none; }
+  .zoom input { flex: 1; accent-color: #fff; height: 28px; }
+  .zoom output { min-width: 44px; text-align: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .bar { display: flex; justify-content: center; gap: 4px; max-width: 460px; margin: 0 auto; }
+  .ctl {
+    flex: 1; max-width: 78px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    background: none; border: 0; color: #fff; font: inherit; padding: 0; cursor: pointer;
+  }
+  .ctl .ic {
+    width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    transition: background .15s, color .15s, transform .1s;
+  }
+  .ctl:active .ic { transform: scale(.92); }
+  .ctl .ic svg { width: 24px; height: 24px; }
+  .ctl .ic b { font-size: 13px; letter-spacing: -.2px; }
+  .ctl span { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .ctl.on .ic { background: #fff; color: #000; }
+  .ctl:disabled { opacity: .35; }
+
+  .sheet {
+    position: fixed; inset: 0; display: grid; place-items: center; padding: 24px;
+    background: rgba(0,0,0,.82); z-index: 5;
+  }
+  .sheet[hidden] { display: none; }
+  .card { max-width: 360px; text-align: center; line-height: 1.7; }
+  .card h1 { font-size: 21px; margin: 14px 0 6px; }
+  .card p { margin: 0 0 18px; color: var(--muted); font-size: 15px; }
+  .card .logo { width: 64px; height: 64px; margin: 0 auto; border-radius: 18px; background: #16241d; display: grid; place-items: center; color: var(--live); }
+  .card .logo svg { width: 34px; height: 34px; }
+  .primary {
+    border: 0; border-radius: 14px; padding: 14px 28px; font-weight: 700; font-size: 16px; font-family: inherit;
+    background: var(--live); color: #04140c; cursor: pointer; min-width: 180px;
+  }
+
+  #dim { position: fixed; inset: 0; background: #000; z-index: 6; display: grid; place-items: center; color: rgba(255,255,255,.28); font-size: 14px; text-align: center; line-height: 1.8; }
+  #dim[hidden] { display: none; }
+  #dim .d { width: 8px; height: 8px; border-radius: 50%; background: var(--live); margin: 0 auto 10px; opacity: .6; }
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    .bottom { left: auto; top: 0; width: 120px; padding: 12px calc(env(safe-area-inset-right) + 10px) 12px 10px;
+      display: flex; flex-direction: column; justify-content: center; background: linear-gradient(to left, rgba(0,0,0,.6), rgba(0,0,0,0)); }
+    .bar { flex-direction: column; gap: 8px; margin: 0; }
+    .ctl { flex-direction: row; max-width: none; justify-content: flex-start; }
+    .ctl .ic { width: 44px; height: 44px; }
+    .ctl .ic svg { width: 21px; height: 21px; }
+    .ctl span { display: none; }
+    .zoom { display: none; }
+  }
+</style>
+</head>
+<body>
+<video id="video" autoplay playsinline muted></video>
+
+<div class="top">
+  <div class="pill" id="pill"><i class="dot"></i><span id="pillText">جاري التشغيل…</span></div>
+  <div class="pill stats" id="stats">— fps</div>
+</div>
+
+<div class="bottom">
+  <div class="zoom" id="zoomRow" hidden>
+    <output id="zoomVal">1.0×</output>
+    <input id="zoom" type="range" min="1" max="5" step="0.1" value="1" aria-label="Zoom">
+  </div>
+  <div class="bar">
+    <button class="ctl" id="bSwitch" aria-label="قلب الكاميرا">
+      <i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M9 13.5a3 3 0 0 1 5.2-2.1L15 12"/><path d="M15 10v2h-2"/><path d="M15 14.5a3 3 0 0 1-5.2 2.1L9 16"/><path d="M9 18v-2h2"/></svg></i>
+      <span>قلب</span>
+    </button>
+    <button class="ctl" id="bTorch" aria-label="فلاش">
+      <i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10v4l-2 4v11a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V10L7 6z"/><path d="M7 6h10"/><path d="M12 13v2"/></svg></i>
+      <span>فلاش</span>
+    </button>
+    <button class="ctl" id="bMic" aria-label="المايك">
+      <i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/><path id="micSlash" d="M3 3l18 18"/></svg></i>
+      <span>المايك</span>
+    </button>
+    <button class="ctl" id="bQuality" aria-label="الجودة">
+      <i class="ic"><b id="qLabel">720p</b></i>
+      <span>الجودة</span>
+    </button>
+    <button class="ctl" id="bMirror" aria-label="مراية">
+      <i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="2 3"/><path d="M9 7 4 17h5z"/><path d="m15 7 5 10h-5z"/></svg></i>
+      <span>مراية</span>
+    </button>
+    <button class="ctl" id="bDim" aria-label="طفّي الشاشة">
+      <i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></i>
+      <span>توفير</span>
+    </button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="card">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7 16 12l7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
+    <h1 id="sheetTitle">PhoneCam</h1>
+    <p id="sheetText"></p>
+    <button class="primary" id="sheetBtn">ابدأ</button>
+  </div>
+</div>
+
+<div id="dim" hidden><div><div class="d"></div>الكاميرا شغالة<br>دوس في أي حتة عشان ترجع</div></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const video = $('video');
+  // Long side in px, JPEG quality (fallback transport) and WebRTC bitrate cap.
+  const QUALITY = {
+    '480p':  { long: 854,  q: 0.72, bitrate: 1200000 },
+    '720p':  { long: 1280, q: 0.78, bitrate: 2500000 },
+    '1080p': { long: 1920, q: 0.82, bitrate: 5000000 },
+  };
+  const ORDER = Object.keys(QUALITY);
+
+  const params = new URLSearchParams(location.search);
+  const KEY = params.get('k');
+  const TEST = params.get('test') === '1';        // synthetic camera + mic, for testing without a phone
+  const RTC_OK = !!window.RTCPeerConnection && params.get('rtc') !== '0';
+  const saved = (() => { try { return JSON.parse(localStorage.getItem('phonecam') || '{}'); } catch { return {}; } })();
+  const st = {
+    facing: saved.facing || 'environment',
+    quality: QUALITY[saved.quality] ? saved.quality : '720p',
+    mirror: !!saved.mirror,
+    mic: !!saved.mic,
+    torch: false,
+  };
+  const persist = () => { try { localStorage.setItem('phonecam', JSON.stringify({ facing: st.facing, quality: st.quality, mirror: st.mirror, mic: st.mic })); } catch {} };
+
+  let stream = null, track = null, caps = {}, ws = null, retry = 0, replaced = false;
+  let transport = null;                 // 'rtc' | 'ws' once media flows
+  let pc = null, vSender = null, aSender = null, rtcTimer = 0, rtcBytes = 0;
+  let encoding = false, frames = 0, bytes = 0, loopGen = 0, lastTick = 0, dimmed = false, wakeLock = null;
+  const VIDEO_HDR = new Uint8Array([1]);
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d', { alpha: false });
+
+  // ------------------------------------------------------------ UI helpers
+  function setPill(kind, text) {
+    $('pill').className = 'pill ' + kind;
+    $('pillText').textContent = text;
+  }
+  function showLive() {
+    if (ws && ws.readyState === 1) setPill('live', transport === 'rtc' ? 'مباشر • WebRTC' : transport === 'ws' ? 'مباشر' : 'بيوصل…');
+  }
+  function sheet(title, text, btn, action) {
+    $('sheetTitle').textContent = title;
+    $('sheetText').textContent = text;
+    $('sheetBtn').hidden = !btn;
+    $('sheetBtn').textContent = btn || '';
+    $('sheetBtn').onclick = action || null;
+    $('sheet').hidden = false;
+  }
+  const hideSheet = () => { $('sheet').hidden = true; };
+
+  function renderControls() {
+    $('qLabel').textContent = st.quality;
+    $('bMirror').classList.toggle('on', st.mirror);
+    $('bTorch').classList.toggle('on', st.torch);
+    $('bTorch').disabled = !caps.torch;
+    $('bMic').classList.toggle('on', !!mic);
+    $('micSlash').style.display = mic ? 'none' : '';
+    video.classList.toggle('selfie', st.facing === 'user');
+    if (caps.zoom && caps.zoom.max > caps.zoom.min) {
+      const z = $('zoom');
+      z.min = caps.zoom.min; z.max = Math.min(caps.zoom.max, 10); z.step = caps.zoom.step || 0.1;
+      const cur = (track.getSettings && track.getSettings().zoom) || caps.zoom.min;
+      if (document.activeElement !== z) z.value = cur;
+      $('zoomVal').textContent = Number(z.value).toFixed(1) + '×';
+      $('zoomRow').hidden = false;
+    } else {
+      $('zoomRow').hidden = true;
+    }
+  }
+
+  // ------------------------------------------------------------ media sources
+  function fakeCamera(q) {
+    const c = document.createElement('canvas');
+    c.width = q.long; c.height = Math.round(q.long * 9 / 16);
+    const g = c.getContext('2d');
+    const t0 = performance.now();
+    (function draw() {
+      const t = (performance.now() - t0) / 1000;
+      g.fillStyle = 'hsl(' + ((t * 40) % 360) + ' 55% 35%)'; g.fillRect(0, 0, c.width, c.height);
+      g.fillStyle = '#fff'; g.font = 'bold ' + (c.height / 8) + 'px sans-serif'; g.textAlign = 'center';
+      g.fillText('TEST ' + t.toFixed(1), c.width / 2, c.height / 2);
+      g.fillRect((t * 300) % c.width, c.height * 0.75, c.width / 10, c.height / 20);
+      setTimeout(draw, 33);
+    })();
+    return c.captureStream(30);
+  }
+  function fakeMic() {
+    const ac = new AudioContext();
+    const osc = ac.createOscillator(), gain = ac.createGain();
+    gain.gain.value = 0.02; osc.frequency.value = 440;
+    const dest = ac.createMediaStreamDestination();
+    osc.connect(gain).connect(dest); osc.start();
+    document.addEventListener('click', () => ac.resume());  // autoplay rules: a tap starts the tone
+    return dest.stream;
+  }
+  function getCamera(q) {
+    if (TEST) return Promise.resolve(fakeCamera(q));
+    return navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: {
+        facingMode: { ideal: st.facing },
+        width: { ideal: q.long }, height: { ideal: Math.round(q.long * 9 / 16) },
+        frameRate: { ideal: 30 },
+      },
+    });
+  }
+  function getMic() {
+    if (TEST) return Promise.resolve(fakeMic());
+    return navigator.mediaDevices.getUserMedia({
+      video: false,
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
+    });
+  }
+
+  // ------------------------------------------------------------ camera
+  async function startCamera() {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = track = null; caps = {}; st.torch = false;
+    stream = await getCamera(QUALITY[st.quality]);
+    track = stream.getVideoTracks()[0];
+    caps = (track.getCapabilities && track.getCapabilities()) || {};
+    track.addEventListener('ended', () => { if (!document.hidden) restartCamera(); });
+    video.srcObject = stream;
+    await video.play().catch(() => {});
+    if (vSender) { await vSender.replaceTrack(track).catch(() => {}); applyBitrate(); }
+    renderControls();
+    sendState();
+    startLoop();
+  }
+
+  async function restartCamera() {
+    try {
+      await startCamera();
+      hideSheet();
+    } catch (e) {
+      cameraError(e);
+    }
+  }
+
+  function cameraError(e) {
+    const name = e && e.name;
+    if (name === 'NotAllowedError') {
+      sheet('محتاجين إذن الكاميرا', 'اسمح للمتصفح يستخدم الكاميرا من علامة القفل جنب العنوان، وبعدين دوس "حاول تاني".', 'حاول تاني', restartCamera);
+    } else if (!window.isSecureContext || !navigator.mediaDevices) {
+      sheet('افتح اللينك من الـ QR', 'الكاميرا بتشتغل بس على اللينك اللي بيبدأ بـ https والظاهر في برنامج PhoneCam على الكمبيوتر.', null);
+    } else {
+      sheet('الكاميرا مش راضية تفتح', 'اقفل أي برنامج تاني بيستخدم الكاميرا وجرّب تاني. (' + (name || e) + ')', 'حاول تاني', restartCamera);
+    }
+    setPill('off', 'الكاميرا مقفولة');
+  }
+
+  async function setTorch(on) {
+    if (!track || !caps.torch) return;
+    try { await track.applyConstraints({ advanced: [{ torch: on }] }); st.torch = on; } catch {}
+    renderControls(); sendState();
+  }
+  async function setZoom(v) {
+    if (!track || !caps.zoom) return;
+    v = Math.max(caps.zoom.min, Math.min(caps.zoom.max, Number(v)));
+    try { await track.applyConstraints({ advanced: [{ zoom: v }] }); } catch {}
+    $('zoom').value = v;
+    $('zoomVal').textContent = v.toFixed(1) + '×';
+    sendState();
+  }
+  async function switchCamera() {
+    st.facing = st.facing === 'user' ? 'environment' : 'user';
+    persist();
+    await restartCamera();
+  }
+  async function setQuality(q) {
+    if (!QUALITY[q] || q === st.quality) return;
+    st.quality = q; persist();
+    await restartCamera();
+  }
+  // Mirroring happens on the PC, so it applies the same way to both transports.
+  function toggleMirror() { st.mirror = !st.mirror; persist(); renderControls(); sendState(); }
+
+  // ------------------------------------------------------------ microphone
+  // Over WebRTC the mic track is sent as Opus. On the fallback transport an AudioWorklet
+  // cuts it into 20 ms chunks of 16-bit PCM, sent as [2][sample rate u32 LE][samples].
+  const WORKLET = `class Tap extends AudioWorkletProcessor {
+    constructor() { super(); this.n = 0; this.size = Math.round(sampleRate / 50); this.b = new Int16Array(this.size); }
+    process(inputs) {
+      const ch = inputs[0] && inputs[0][0];
+      if (ch) for (let i = 0; i < ch.length; i++) {
+        const s = Math.max(-1, Math.min(1, ch[i]));
+        this.b[this.n++] = s < 0 ? s * 32768 : s * 32767;
+        if (this.n === this.b.length) {
+          this.port.postMessage(this.b.buffer, [this.b.buffer]);
+          this.b = new Int16Array(this.size); this.n = 0;  // the old buffer is detached (length 0) after transfer
+        }
+      }
+      return true;
+    }
+  }
+  registerProcessor('pcm-tap', Tap);`;
+  const WORKLET_OK = !!(window.AudioContext && window.AudioWorkletNode);
+  let mic = null;   // { stream, track, ctx }
+
+  async function startMic() {
+    if (mic) return;
+    const s = await getMic();
+    mic = { stream: s, track: s.getAudioTracks()[0], ctx: null };
+    mic.track.addEventListener('ended', () => { stopMic(); renderControls(); sendState(); });
+    await attachMic();
+  }
+
+  async function attachMic() {
+    if (!mic) return;
+    if (transport === 'rtc' && aSender) {
+      await aSender.replaceTrack(mic.track);
+    } else if (transport === 'ws' && !mic.ctx) {
+      await startPcmTap();
+    }
+  }
+
+  async function startPcmTap() {
+    if (!WORKLET_OK) throw Object.assign(new Error('AudioWorklet'), { name: 'NotSupportedError' });
+    let ac;
+    try { ac = new AudioContext({ sampleRate: 48000 }); } catch { ac = new AudioContext(); }
+    const url = URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }));
+    await ac.audioWorklet.addModule(url);
+    URL.revokeObjectURL(url);
+    const tap = new AudioWorkletNode(ac, 'pcm-tap');
+    const silent = ac.createGain();
+    silent.gain.value = 0; // keeps the graph running without playing the mic on the phone
+    const source = ac.createMediaStreamSource(mic.stream);
+    source.connect(tap).connect(silent).connect(ac.destination);
+    mic.nodes = [source, tap, silent];  // keep references: unreferenced nodes can be garbage-collected mid-stream
+    const hdr = new Uint8Array(5);
+    hdr[0] = 2;
+    new DataView(hdr.buffer).setUint32(1, ac.sampleRate, true);
+    tap.port.onmessage = e => {
+      if (transport !== 'ws' || !ws || ws.readyState !== 1 || ws.bufferedAmount > 1000000) return;
+      const out = new Uint8Array(5 + e.data.byteLength);
+      out.set(hdr); out.set(new Uint8Array(e.data), 5);
+      ws.send(out);
+    };
+    mic.ctx = ac;
+    if (ac.state !== 'running') await ac.resume().catch(() => {});
+    if (ac.state !== 'running') {
+      // iPhone needs a tap before audio can start.
+      sheet('المايك', 'دوس عشان تشغّل المايك.', 'شغّل المايك', () => { ac.resume(); hideSheet(); });
+    }
+  }
+
+  function stopMic() {
+    if (!mic) return;
+    mic.stream.getTracks().forEach(t => t.stop());
+    if (mic.ctx) mic.ctx.close().catch(() => {});
+    if (aSender) aSender.replaceTrack(null).catch(() => {});
+    mic = null;
+  }
+
+  async function setMic(on) {
+    st.mic = on; persist();
+    if (on) {
+      try { await startMic(); }
+      catch (e) {
+        st.mic = false; persist(); stopMic();
+        sheet('المايك مش راضي يشتغل', e && e.name === 'NotAllowedError'
+          ? 'اسمح للمتصفح يستخدم المايك من علامة القفل جنب العنوان.'
+          : 'المتصفح ده مش بيدعم إرسال الصوت. (' + ((e && e.name) || e) + ')', 'تمام', hideSheet);
+      }
+    } else stopMic();
+    renderControls(); sendState();
+  }
+
+  // ------------------------------------------------------------ WebRTC (preferred)
+  function closeRtc() {
+    clearTimeout(rtcTimer);
+    if (pc) { try { pc.close(); } catch {} }
+    pc = vSender = aSender = null;
+  }
+
+  function waitForIce(conn, ms) {
+    return new Promise(resolve => {
+      if (conn.iceGatheringState === 'complete') return resolve();
+      const done = () => { clearTimeout(t); resolve(); };
+      const t = setTimeout(done, ms);
+      conn.addEventListener('icegatheringstatechange', () => { if (conn.iceGatheringState === 'complete') done(); });
+    });
+  }
+
+  async function startRtc() {
+    closeRtc();
+    transport = null;
+    const conn = pc = new RTCPeerConnection({ iceServers: [] });
+    const vt = conn.addTransceiver('video', { direction: 'sendonly' });
+    const at = conn.addTransceiver('audio', { direction: 'sendonly' });
+    vSender = vt.sender; aSender = at.sender;
+    try {  // H.264 first: phones encode it in hardware
+      const codecs = RTCRtpSender.getCapabilities('video').codecs;
+      const h264 = codecs.filter(c => /h264/i.test(c.mimeType));
+      if (h264.length && vt.setCodecPreferences) vt.setCodecPreferences([...h264, ...codecs.filter(c => !h264.includes(c))]);
+    } catch {}
+    if (track) await vSender.replaceTrack(track);
+    if (mic) await aSender.replaceTrack(mic.track);
+    conn.onconnectionstatechange = () => {
+      if (conn !== pc) return;
+      if (conn.connectionState === 'connected') {
+        clearTimeout(rtcTimer);
+        transport = 'rtc';
+        if (mic && mic.ctx) { mic.ctx.close().catch(() => {}); mic.ctx = null; }
+        applyBitrate(); showLive(); sendState();
+      } else if (conn.connectionState === 'failed') {
+        useJpeg('failed');
+      }
+    };
+    await conn.setLocalDescription(await conn.createOffer());
+    await waitForIce(conn, 2000);
+    if (conn !== pc) return;
+    send({ type: 'rtc-offer', sdp: conn.localDescription.sdp });
+    rtcTimer = setTimeout(() => { if (transport !== 'rtc') useJpeg('timeout'); }, 8000);
+  }
+
+  async function applyBitrate() {
+    if (!vSender) return;
+    try {
+      const p = vSender.getParameters();
+      if (!p.encodings || !p.encodings.length) p.encodings = [{}];
+      p.encodings[0].maxBitrate = QUALITY[st.quality].bitrate;
+      p.encodings[0].maxFramerate = 30;
+      await vSender.setParameters(p);
+    } catch {}
+  }
+
+  // ------------------------------------------------------------ JPEG over WebSocket (fallback)
+  function useJpeg(reason) {
+    if (transport === 'ws') return;
+    console.log('PhoneCam: WebRTC unavailable (' + reason + '), using JPEG');
+    closeRtc();
+    transport = 'ws';
+    send({ type: 'transport', value: 'jpeg' });
+    attachMic().catch(e => console.warn('PhoneCam: mic on fallback failed', e));
+    showLive(); sendState(); startLoop();
+  }
+
+  function startLoop() {
+    const gen = ++loopGen;
+    // Next video frame, or 50 ms, whichever comes first: some browsers stop frame callbacks
+    // when the page isn't being painted (screen dimmed, overlay, background).
+    const next = () => {
+      if (gen !== loopGen) return;
+      let fired = false, id = 0;
+      const go = () => {
+        if (fired) return;
+        fired = true;
+        if (id && video.cancelVideoFrameCallback) video.cancelVideoFrameCallback(id);
+        tick();
+      };
+      if (video.requestVideoFrameCallback && !dimmed) id = video.requestVideoFrameCallback(go);
+      setTimeout(go, id ? 50 : 33);
+    };
+    const tick = () => {
+      if (gen !== loopGen) return;
+      lastTick = performance.now();
+      try { pump(); } finally { next(); }
+    };
+    next();
+  }
+  // If the video-frame callback chain ever stalls (tab switch, camera change), restart it.
+  setInterval(() => { if (transport === 'ws' && stream && performance.now() - lastTick > 1000) startLoop(); }, 1000);
+
+  function pump() {
+    if (transport !== 'ws' || !ws || ws.readyState !== 1 || encoding || ws.bufferedAmount > 200000) return;
+    const vw = video.videoWidth, vh = video.videoHeight;
+    if (!vw || !vh) return;
+    const q = QUALITY[st.quality];
+    const s = Math.min(1, q.long / Math.max(vw, vh));
+    const w = Math.round(vw * s / 2) * 2, h = Math.round(vh * s / 2) * 2;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    ctx.drawImage(video, 0, 0, w, h);
+    encoding = true;
+    canvas.toBlob(blob => {
+      encoding = false;
+      if (blob && ws && ws.readyState === 1) { ws.send(new Blob([VIDEO_HDR, blob])); frames++; bytes += blob.size; }
+    }, 'image/jpeg', q.q);
+  }
+
+  // ------------------------------------------------------------ connection
+  function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+  function sendState() {
+    if (!track) return;
+    const s = track.getSettings ? track.getSettings() : {};
+    send({
+      type: 'state', facing: st.facing, quality: st.quality, mirror: st.mirror,
+      torch: st.torch, torchSupported: !!caps.torch,
+      mic: !!mic, micSupported: true,
+      zoom: caps.zoom && caps.zoom.max > caps.zoom.min
+        ? { min: caps.zoom.min, max: Math.min(caps.zoom.max, 10), step: caps.zoom.step || 0.1, value: s.zoom || caps.zoom.min }
+        : null,
+      width: video.videoWidth, height: video.videoHeight,
+    });
+  }
+
+  async function deviceName() {
+    if (TEST) return 'Test (browser)';
+    try {
+      if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+        const v = await navigator.userAgentData.getHighEntropyValues(['model', 'platform']);
+        if (v.model) return v.model;
+        if (v.platform) return v.platform;
+      }
+    } catch {}
+    const ua = navigator.userAgent;
+    if (/iPhone/.test(ua)) return 'iPhone';
+    if (/iPad/.test(ua)) return 'iPad';
+    if (/Android/.test(ua)) return 'Android';
+    return 'Phone';
+  }
+
+  function connect() {
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    ws = new WebSocket(proto + '://' + location.host + '/ws/phone?k=' + encodeURIComponent(KEY));
+    ws.binaryType = 'arraybuffer';
+    ws.onopen = async () => {
+      retry = 0;
+      setPill('', 'بيوصل…');
+      send({ type: 'hello', name: await deviceName() });
+      sendState();
+      if (RTC_OK) startRtc().catch(e => useJpeg((e && e.name) || 'error'));
+      else useJpeg('unsupported');
+    };
+    ws.onmessage = e => {
+      if (typeof e.data !== 'string') return;
+      let m; try { m = JSON.parse(e.data); } catch { return; }
+      if (m.cmd === 'rtc-answer' && pc) pc.setRemoteDescription({ type: 'answer', sdp: m.sdp }).catch(err => useJpeg('answer: ' + err.message));
+      else if (m.cmd === 'rtc-failed') useJpeg('server');
+      else if (m.cmd === 'switch') switchCamera();
+      else if (m.cmd === 'torch') setTorch(m.value === undefined ? !st.torch : !!m.value);
+      else if (m.cmd === 'zoom') setZoom(m.value);
+      else if (m.cmd === 'quality') setQuality(m.value);
+      else if (m.cmd === 'mirror') toggleMirror();
+      else if (m.cmd === 'mic') setMic(m.value === undefined ? !mic : !!m.value);
+    };
+    ws.onclose = e => {
+      ws = null; transport = null; closeRtc();
+      if (mic && mic.ctx) { mic.ctx.close().catch(() => {}); mic.ctx = null; }
+      if (e.code === 4003) {
+        setPill('off', 'المفتاح غلط');
+        sheet('اللينك قديم', 'امسح الـ QR اللي ظاهر في برنامج PhoneCam على الكمبيوتر تاني.', null);
+        return;
+      }
+      if (e.code === 4000) {
+        replaced = true;
+        setPill('off', 'جهاز تاني اتوصل');
+        sheet('جهاز تاني بقى الكاميرا', 'موبايل تاني اتوصل بالكمبيوتر مكانك.', 'رجّعني أنا', () => { replaced = false; hideSheet(); connect(); });
+        return;
+      }
+      setPill('', 'بيدور على الكمبيوتر…');
+      setTimeout(() => { if (!replaced) connect(); }, Math.min(4000, 400 * 2 ** retry++));
+    };
+  }
+
+  // ------------------------------------------------------------ stats, wake lock, dim
+  let battery = null;
+  if (navigator.getBattery) navigator.getBattery().then(b => { battery = b; }).catch(() => {});
+
+  async function rtcStats() {
+    const out = { fps: 0, kbps: 0, codec: '', encoder: '', limit: '' };
+    if (!pc) return out;
+    const report = await pc.getStats().catch(() => null);
+    if (!report) return out;
+    report.forEach(r => {
+      if (r.type === 'outbound-rtp' && r.kind === 'video') {
+        out.fps = Math.round(r.framesPerSecond || 0);
+        out.kbps = Math.max(0, Math.round(((r.bytesSent || 0) - rtcBytes) * 8 / 1000));
+        rtcBytes = r.bytesSent || 0;
+        out.encoder = r.encoderImplementation || '';
+        out.limit = r.qualityLimitationReason || '';
+        const c = r.codecId && report.get(r.codecId);
+        if (c) out.codec = (c.mimeType || '').split('/')[1] || '';
+      }
+    });
+    return out;
+  }
+
+  setInterval(async () => {
+    let fps = frames, kbps = Math.round(bytes * 8 / 1000), extra = {};
+    if (transport === 'rtc') { extra = await rtcStats(); fps = extra.fps; kbps = extra.kbps; }
+    $('stats').textContent = ws && ws.readyState === 1 && transport
+      ? fps + ' fps · ' + video.videoWidth + '×' + video.videoHeight + ' · ' + (kbps / 1000).toFixed(1) + ' Mb/s'
+      : (video.videoWidth || '—') + '×' + (video.videoHeight || '—');
+    send(Object.assign({ type: 'stats' }, extra, { fps, kbps,
+      battery: battery ? { level: Math.round(battery.level * 100), charging: battery.charging } : null }));
+    frames = 0; bytes = 0;
+  }, 1000);
+
+  async function keepAwake() {
+    try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch {}
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    keepAwake();
+    if (!track || track.readyState === 'ended') restartCamera();
+  });
+
+  function setDim(on) {
+    dimmed = on;
+    $('dim').hidden = !on;
+    startLoop();
+  }
+
+  // ------------------------------------------------------------ wiring
+  $('bSwitch').onclick = switchCamera;
+  $('bTorch').onclick = () => setTorch(!st.torch);
+  $('bMirror').onclick = toggleMirror;
+  $('bMic').onclick = () => setMic(!mic);
+  $('bQuality').onclick = () => setQuality(ORDER[(ORDER.indexOf(st.quality) + 1) % ORDER.length]);
+  $('bDim').onclick = () => setDim(true);
+  $('dim').onclick = () => setDim(false);
+  let zoomTimer = 0;
+  $('zoom').oninput = e => {
+    $('zoomVal').textContent = Number(e.target.value).toFixed(1) + '×';
+    clearTimeout(zoomTimer); zoomTimer = setTimeout(() => setZoom(e.target.value), 40);
+  };
+  renderControls();
+  if (TEST) window.__phonecam = { get mic() { return mic; }, get transport() { return transport; }, get ws() { return ws; } };
+
+  if (!KEY) {
+    setPill('off', 'مش متوصل');
+    sheet('افتح اللينك من الـ QR', 'شغّل PhoneCam على الكمبيوتر وامسح الكود اللي ظاهر بكاميرا الموبايل.', null);
+    return;
+  }
+  if (!window.isSecureContext || !navigator.mediaDevices) { cameraError(); return; }
+
+  (async () => {
+    try {
+      await startCamera();
+    } catch (e) {
+      // Some browsers only show the permission prompt after a tap.
+      if (e && e.name === 'NotAllowedError') {
+        sheet('PhoneCam', 'موبايلك هيبقى كاميرا للكمبيوتر. دوس ابدأ واسمح بالكاميرا.', 'ابدأ', restartCamera);
+      } else cameraError(e);
+    }
+    keepAwake();
+    if (st.mic) await setMic(true);
+    connect();
+  })();
+})();
+</script>
+</body>
+</html>

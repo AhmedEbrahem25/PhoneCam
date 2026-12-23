@@ -13,6 +13,7 @@ Discord, and OBS like any other webcam and mic.
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6)
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB)
 ![Transport](https://img.shields.io/badge/transport-WebRTC-333)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 [**Download the installer**](https://github.com/AhmedEbrahem25/PhoneCam/releases/latest) ·
 [Quick start](#quick-start) ·
@@ -205,6 +206,10 @@ PhoneCam/
 | No audio in the call app | Install VB-CABLE, then pick `CABLE Output` as the microphone in the call app. |
 | The picture freezes when the phone screen turns off | Browsers pause the camera when the page is hidden. Use the battery-saver (moon) button on the phone instead of locking it. |
 | "Already running" message | PhoneCam is in the tray. Click its icon next to the clock. |
+
+## License
+
+Released under the [MIT License](LICENSE).
 
 ## Acknowledgements
 

@@ -2,7 +2,7 @@
 ; Per-user install: no admin rights needed.
 
 #define AppName "PhoneCam"
-#define AppVersion "2.1.0"
+#define AppVersion "2.0.0"
 
 [Setup]
 AppId={{6B0E2C7A-4F7D-4C5B-9A61-5B1C2E8F3D90}
